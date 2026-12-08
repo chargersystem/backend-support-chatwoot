@@ -124,6 +124,8 @@ class Channel::Telegram < ApplicationRecord
   end
 
   def reply_markup(message)
+    contact_button = message.content_attributes&.dig('request_contact')
+    return contact_keyboard(contact_button) if contact_button.present?
     return unless message.content_type == 'input_select'
 
     {
@@ -134,6 +136,14 @@ class Channel::Telegram < ApplicationRecord
           callback_data: item['value']
         }]
       end
+    }.to_json
+  end
+
+  def contact_keyboard(label)
+    {
+      keyboard: [[{ text: label.to_s.first(40), request_contact: true }]],
+      one_time_keyboard: true,
+      resize_keyboard: true
     }.to_json
   end
 

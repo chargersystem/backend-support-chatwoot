@@ -627,7 +627,8 @@ describe Telegram::IncomingMessageService do
           'update_id' => 2_342_342_343_242,
           'message' => {
             'contact': {
-              'phone_number': '+918660944581'
+              'phone_number': '+918660944581',
+              'user_id': 23
             }
           }.merge(message_params)
         }.with_indifferent_access
@@ -635,6 +636,7 @@ describe Telegram::IncomingMessageService do
         expect(telegram_channel.inbox.conversations.count).not_to eq(0)
         expect(contact_for.name).to eq('Sojan Jose')
         expect(telegram_channel.inbox.messages.first.attachments.first.file_type).to eq('contact')
+        expect(telegram_channel.inbox.messages.first.attachments.first.meta['user_id']).to eq(23)
       end
     end
 
