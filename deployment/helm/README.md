@@ -23,6 +23,20 @@ on every deploy. Output lists each step and the ids; secrets are never printed.
 Add `support-ai-setup-job.yaml` to the Chatwoot chart next to the migrations hook, with a higher
 `hook-weight`. A failed Job fails the release.
 
+## In-cluster gateway
+
+| Name | Where | Value |
+| --- | --- | --- |
+| `GATEWAY_PUBLIC_URL` | setup Job | `http://ai-gateway-api:3456` |
+| `SAFE_FETCH_ALLOW_PRIVATE_NETWORK` | chatwoot-worker, chatwoot-web | `true` |
+| web port | chatwoot-web command, containerPort, probes, Service, Ingress | `rails s -p 3030 -b 0.0.0.0`, `3030` |
+| `CHATWOOT_BASE_URL` | AI gateway | `http://chatwoot-web:3030` |
+| `LOG_LEVEL` | chatwoot-web, chatwoot-worker | `info` (`debug` for troubleshooting) |
+| `REDIS_URL` | chatwoot-web, chatwoot-worker | `redis://<host>:6379`, no `REDIS_PASSWORD` |
+
+- Without the flag the AgentBot webhook to a pod address is blocked (`UnsafeUrlError`), the bot stays silent.
+- Outbound from Chatwoot pods: `api.telegram.org` only.
+
 ## Secrets per environment
 
 | Name | Used by | How |

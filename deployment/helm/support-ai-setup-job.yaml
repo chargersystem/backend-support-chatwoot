@@ -34,7 +34,7 @@ spec:
             - name: CHATWOOT_AGENT_BOT_NAME
               value: ChargerSystem AI Bot
             - name: GATEWAY_PUBLIC_URL
-              value: "https://<ai-gateway public origin>"
+              value: "http://ai-gateway-api:3456"
             - name: CHATWOOT_ACCOUNT_ID
               value: "1"
             - name: CHATWOOT_INBOX_ID
