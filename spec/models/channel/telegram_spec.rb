@@ -111,6 +111,25 @@ RSpec.describe Channel::Telegram do
       expect(telegram_channel.send_message_on_telegram(message)).to eq('telegram_123')
     end
 
+    it 'sends a share contact keyboard when the message requests a contact' do
+      message = create(
+        :message, message_type: :outgoing, content: 'test',
+                  content_attributes: { 'request_contact' => 'Share phone' },
+                  conversation: create(:conversation, inbox: telegram_channel.inbox, additional_attributes: { 'chat_id' => '123' })
+      )
+      markup = { keyboard: [[{ text: 'Share phone', request_contact: true }]], one_time_keyboard: true, resize_keyboard: true }.to_json
+
+      stub_request(:post, "https://api.telegram.org/bot#{telegram_channel.bot_token}/sendMessage")
+        .with(body: hash_including('reply_markup' => markup))
+        .to_return(
+          status: 200,
+          body: { result: { message_id: 'telegram_123' } }.to_json,
+          headers: { 'Content-Type' => 'application/json' }
+        )
+
+      expect(telegram_channel.send_message_on_telegram(message)).to eq('telegram_123')
+    end
+
     it 'send message with reply_markup' do
       message = create(
         :message, message_type: :outgoing, content: 'test', content_type: 'input_select',

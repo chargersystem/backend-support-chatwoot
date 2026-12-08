@@ -190,7 +190,8 @@ class Telegram::IncomingMessageService
       fallback_title: contact_card['phone_number'].to_s,
       meta: {
         first_name: contact_card['first_name'],
-        last_name: contact_card['last_name']
+        last_name: contact_card['last_name'],
+        user_id: contact_card['user_id']
       }
     )
   end
