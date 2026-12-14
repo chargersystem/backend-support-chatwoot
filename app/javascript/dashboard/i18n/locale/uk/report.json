@@ -665,5 +665,45 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Кількість вирішень",
     "CONVERSATIONS": "№ розмов"
+  },
+  "STATION_REPORTS": {
+    "HEADER": "Проблеми станцій",
+    "DESCRIPTION": "Скарги клієнтів на станції та проблеми, які бот знайшов у даних під час перевірки.",
+    "DOWNLOAD": "Завантажити CSV",
+    "DOWNLOAD_FAILED": "Не вдалося завантажити проблеми станцій",
+    "SEARCH_PLACEHOLDER": "Номер станції",
+    "NO_RECORDS": "Проблем немає",
+    "NO_RECORDS_DESCRIPTION": "За вибраними фільтрами проблем зі станціями немає.",
+    "LOAD_FAILED": "Не вдалося завантажити проблеми станцій",
+    "LOAD_FAILED_DESCRIPTION": "AI-шлюз не відповів. Спробуйте пізніше.",
+    "ALL_TYPES": "Усі типи",
+    "ALL_SOURCES": "Усі джерела",
+    "TABLE": {
+      "DATE": "Дата",
+      "STATION": "Станція",
+      "CONNECTOR": "Конектор",
+      "TYPE": "Тип",
+      "PROBLEM": "Проблема",
+      "SOURCE": "Джерело",
+      "CONTACT": "Клієнт",
+      "CONVERSATION": "Бесіда"
+    },
+    "TYPES": {
+      "BROKEN_PART": "Пошкодження",
+      "DANGER": "Небезпека",
+      "CHARGE_FAILED": "Не заряджає",
+      "NO_CONNECTION": "Немає зв’язку або живлення",
+      "OUT_OF_ORDER": "Конектор не працює",
+      "STUCK_CONNECTOR": "Конектор не від’єднується",
+      "LOW_POWER": "Повільне заряджання",
+      "POWER_SUPPLY": "Проблеми з електромережею",
+      "SERVICE": "Сервісний статус",
+      "OCCUPIED": "Місце зайняте",
+      "OTHER": "Інше"
+    },
+    "SOURCES": {
+      "CUSTOMER": "Клієнт",
+      "SYSTEM": "Система"
+    }
   }
 }

@@ -6,6 +6,7 @@
 # ENV and are never printed.
 class Chargersystem::SupportAiSetup
   BOT_LABEL = 'ai-bot-active'
+  LABELS = [BOT_LABEL, 'station-fault'].freeze
   MARKER = '[managed-by:cs-ai-gateway;key:%s]'
 
   Result = Struct.new(:step, :status, :detail) do
@@ -151,16 +152,16 @@ class Chargersystem::SupportAiSetup
   def ensure_label_and_rules
     return record('automation', 'missing', 'inbox') unless inbox
 
-    label_missing = !account.labels.exists?(title: BOT_LABEL)
+    missing_labels = LABELS - account.labels.where(title: LABELS).pluck(:title)
     plan = automation_rules.map { |key, attributes| rule_plan(key, attributes) }
     pending = plan.reject { |item| item[:changed]&.empty? }
-    return record('automation', 'ok') if !label_missing && pending.empty?
+    return record('automation', 'ok') if missing_labels.empty? && pending.empty?
 
-    detail = [('label' if label_missing), *pending.map { |item| item[:key] }].compact.join(',')
+    detail = [*missing_labels, *pending.map { |item| item[:key] }].join(',')
     return record('automation', 'mismatch', detail) unless apply?
 
     ActiveRecord::Base.transaction do
-      account.labels.create!(title: BOT_LABEL) if label_missing
+      missing_labels.each { |title| account.labels.create!(title: title) }
       pending.each { |item| item[:rule].update!(item[:desired]) }
     end
     record('automation', 'applied', detail)
@@ -195,15 +196,20 @@ class Chargersystem::SupportAiSetup
         'conditions' => [inbox_condition, pending_condition],
         'actions' => add_bot_label
       },
+      # Only when the label is missing: during a handoff it is present, so this rule never races the handoff labels.
       'bot-returned' => {
         'name' => 'AI: returned to bot',
         'event_name' => 'conversation_updated',
-        'conditions' => [inbox_condition, pending_condition],
+        'conditions' => [
+          inbox_condition,
+          pending_condition.merge('query_operator' => 'AND'),
+          { 'attribute_key' => 'labels', 'filter_operator' => 'not_equal_to', 'values' => [BOT_LABEL], 'query_operator' => nil }
+        ],
         'actions' => add_bot_label
       },
       'handoff-notice' => {
         'name' => 'AI: handoff notice',
-        'event_name' => 'conversation_updated',
+        'event_name' => 'conversation_opened',
         'conditions' => [
           inbox_condition,
           { 'attribute_key' => 'status', 'filter_operator' => 'equal_to', 'values' => ['open'], 'query_operator' => 'AND' },

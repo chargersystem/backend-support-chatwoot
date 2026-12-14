@@ -708,6 +708,11 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.REPORTS_BOT'),
           to: accountScopedRoute('bot_reports'),
         },
+        {
+          name: 'Reports Stations',
+          label: t('SIDEBAR.REPORTS_STATIONS'),
+          to: accountScopedRoute('station_reports'),
+        },
       ],
     },
     {

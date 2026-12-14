@@ -557,6 +557,9 @@ Rails.application.routes.draw do
             end
           end
           resource :year_in_review, only: [:show]
+          resources :station_reports, only: [:index] do
+            get :download, on: :collection
+          end
           resources :live_reports, only: [] do
             collection do
               get :conversation_metrics

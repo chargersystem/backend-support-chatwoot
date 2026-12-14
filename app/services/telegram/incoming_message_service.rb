@@ -4,6 +4,7 @@
 class Telegram::IncomingMessageService
   include ::FileTypeHelper
   include ::Telegram::ParamHelpers
+  include ::Telegram::DeliveryHelpers
   pattr_initialize [:inbox!, :params!]
 
   def perform
@@ -11,6 +12,12 @@ class Telegram::IncomingMessageService
     transform_business_message!
     return unless private_message?
 
+    once_per_delivery { create_message }
+  end
+
+  private
+
+  def create_message
     set_contact
     update_contact_avatar
     set_conversation
@@ -34,8 +41,6 @@ class Telegram::IncomingMessageService
     process_message_attachments if message_params?
     @message.save!
   end
-
-  private
 
   def set_contact
     contact_inbox = ::ContactInboxWithContactBuilder.new(
