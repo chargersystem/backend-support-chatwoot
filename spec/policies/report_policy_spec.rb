@@ -22,4 +22,14 @@ RSpec.describe ReportPolicy, type: :policy do
       it { expect(report_policy).not_to permit(agent_context, report) }
     end
   end
+
+  permissions :view_operator_reports? do
+    context 'when administrator' do
+      it { expect(report_policy).to permit(administrator_context, report) }
+    end
+
+    context 'when agent' do
+      it { expect(report_policy).to permit(agent_context, report) }
+    end
+  end
 end

@@ -17,6 +17,22 @@ describe OnlineStatusTracker do
       expect(described_class.get_available_users(account.id).values).not_to include(user3.id)
     end
 
+    it 'keeps an agent online for 30 minutes after the last ping' do
+      key = described_class.presence_key(account.id, 'User')
+      Redis::Alfred.zadd(key, 25.minutes.ago.to_i, user3.id)
+      expect(described_class.get_available_users(account.id).keys).to include(user3.id.to_s)
+
+      Redis::Alfred.zadd(key, 31.minutes.ago.to_i, user3.id)
+      expect(described_class.get_available_users(account.id).keys).not_to include(user3.id.to_s)
+    end
+
+    it 'leaves out an agent who set Offline even while their presence is fresh' do
+      Redis::Alfred.hset(format(Redis::Alfred::ONLINE_STATUS, account_id: account.id), user1.id, 'offline')
+
+      expect(described_class.get_available_users(account.id)[user1.id.to_s]).to eq('offline')
+      expect(Inbox.new(account: account).send(:fetch_online_agent_ids)).not_to include(user1.id)
+    end
+
     it 'returns agents who have auto offline configured false' do
       user2.account_users.first.update(auto_offline: false)
       expect(described_class.get_available_users(account.id).keys).to contain_exactly(user1.id.to_s, user2.id.to_s)

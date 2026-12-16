@@ -1,6 +1,8 @@
 class OnlineStatusTracker
   # NOTE: You can customise the environment variable to keep your agents/contacts as online for longer
-  PRESENCE_DURATION = ENV.fetch('PRESENCE_DURATION', 20).to_i.seconds
+  # Agents stay online for 30 minutes after their last ping: background tabs ping rarely, and
+  # agents set Offline themselves at the end of a shift (a manual status wins over presence).
+  PRESENCE_DURATION = ENV.fetch('PRESENCE_DURATION', 1800).to_i.seconds
   # Widget pings every 60s, so contacts need a longer presence window
   CONTACT_PRESENCE_DURATION = ENV.fetch('CONTACT_PRESENCE_DURATION', 90).to_i.seconds
 

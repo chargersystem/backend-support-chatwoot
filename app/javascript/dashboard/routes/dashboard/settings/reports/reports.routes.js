@@ -30,6 +30,11 @@ const meta = {
   permissions: ['administrator', 'report_manage'],
 };
 
+const operatorMeta = {
+  featureFlag: FEATURE_FLAGS.REPORTS,
+  permissions: ['administrator', 'agent', 'report_manage'],
+};
+
 const oldReportRoutes = [
   {
     path: 'agent',
@@ -61,13 +66,13 @@ const revisedReportRoutes = [
   {
     path: 'agents_overview',
     name: 'agent_reports_index',
-    meta,
+    meta: operatorMeta,
     component: AgentReportsIndex,
   },
   {
     path: 'agents/:id',
     name: 'agent_reports_show',
-    meta,
+    meta: operatorMeta,
     component: AgentReportsShow,
   },
 
@@ -124,7 +129,7 @@ export default {
         {
           path: 'overview',
           name: 'account_overview_reports',
-          meta,
+          meta: operatorMeta,
           component: LiveReports,
         },
         {
@@ -150,7 +155,7 @@ export default {
         {
           path: 'stations',
           name: 'station_reports',
-          meta,
+          meta: operatorMeta,
           component: StationReports,
         },
         {

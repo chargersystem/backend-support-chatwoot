@@ -37,9 +37,18 @@ RSpec.describe 'Reports API', type: :request do
         )
       end
 
-      it 'returns unauthorized for agents' do
+      it 'returns success for agents on account reports' do
         get "/api/v2/accounts/#{account.id}/reports",
             params: params,
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'returns unauthorized for agents on label reports' do
+        get "/api/v2/accounts/#{account.id}/reports",
+            params: params.merge(type: :label, id: create(:label, account: account).id),
             headers: agent.create_new_auth_token,
             as: :json
 
@@ -168,9 +177,18 @@ RSpec.describe 'Reports API', type: :request do
         )
       end
 
-      it 'returns unauthorized for agents' do
+      it 'returns success for agents on account summary' do
         get "/api/v2/accounts/#{account.id}/reports/summary",
             params: params,
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'returns unauthorized for agents on team summary' do
+        get "/api/v2/accounts/#{account.id}/reports/summary",
+            params: params.merge(type: :team, id: create(:team, account: account).id),
             headers: agent.create_new_auth_token,
             as: :json
 
@@ -351,12 +369,12 @@ RSpec.describe 'Reports API', type: :request do
         )
       end
 
-      it 'returns unauthorized for agents' do
+      it 'returns success for agents' do
         get "/api/v2/accounts/#{account.id}/reports/agents.csv",
             params: params,
             headers: agent.create_new_auth_token
 
-        expect(response).to have_http_status(:unauthorized)
+        expect(response).to have_http_status(:success)
       end
 
       it 'returns summary' do
@@ -525,12 +543,12 @@ RSpec.describe 'Reports API', type: :request do
         )
       end
 
-      it 'returns unauthorized' do
+      it 'returns success for agents' do
         get "/api/v2/accounts/#{account.id}/reports/conversation_traffic.csv",
             params: params,
             headers: agent.create_new_auth_token
 
-        expect(response).to have_http_status(:unauthorized)
+        expect(response).to have_http_status(:success)
       end
 
       it 'returns values' do

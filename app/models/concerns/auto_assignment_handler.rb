@@ -5,6 +5,8 @@ module AutoAssignmentHandler
   included do
     before_save :run_legacy_auto_assignment, unless: :new_record?
     after_save :run_auto_assignment
+    after_commit :enqueue_auto_assignment_job, if: :auto_assignment_job_pending?
+    after_rollback :discard_auto_assignment_job
   end
 
   private
@@ -27,15 +29,29 @@ module AutoAssignmentHandler
     return unless should_run_auto_assignment?
 
     if inbox.auto_assignment_v2_enabled?
-      # Coalesces bursts of triggers per inbox. Fine if the job runs even when the
-      # surrounding save rolls back: it only scans the inbox's current unassigned
-      # conversations, so running it for an uncommitted change is harmless.
-      AutoAssignment::AssignmentJob.enqueue_for_inbox(inbox.id)
+      # Enqueued after commit: the job scans committed rows, so a job picked up while this
+      # save is still in flight would miss the conversation it was triggered for (e.g. a
+      # bot handoff opening it) and nothing would trigger assignment again.
+      @auto_assignment_job_pending = true
     elsif saved_change_to_id?
       # Legacy (V1) assignment for new conversations stays post-save: their status is only
       # finalized by before_create callbacks, which run after before_save.
       AutoAssignment::AgentAssignmentService.new(conversation: self, allowed_agent_ids: legacy_allowed_agent_ids).perform
     end
+  end
+
+  def auto_assignment_job_pending?
+    @auto_assignment_job_pending.present?
+  end
+
+  def enqueue_auto_assignment_job
+    @auto_assignment_job_pending = nil
+    # Coalesces bursts of triggers per inbox.
+    AutoAssignment::AssignmentJob.enqueue_for_inbox(inbox_id)
+  end
+
+  def discard_auto_assignment_job
+    @auto_assignment_job_pending = nil
   end
 
   def legacy_allowed_agent_ids

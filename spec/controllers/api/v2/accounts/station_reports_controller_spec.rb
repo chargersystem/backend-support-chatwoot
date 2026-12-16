@@ -12,9 +12,17 @@ RSpec.describe 'Api::V2::Accounts::StationReports', type: :request do
     with_modified_env(GATEWAY_INTERNAL_URL: 'http://gateway.test', CHATWOOT_WEBHOOK_SECRET: secret) { example.run }
   end
 
-  it 'rejects a user without access to reports' do
-    get path, headers: agent.create_new_auth_token, as: :json
+  it 'rejects a request without a signed-in user' do
+    get path, as: :json
     expect(response).to have_http_status(:unauthorized)
+  end
+
+  it 'lets an agent see the gateway rows' do
+    stub_request(:post, gateway_url).to_return(status: 200, body: '[]', headers: { 'Content-Type' => 'application/json' })
+
+    get path, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
   end
 
   it 'returns the gateway rows for a signed request with the filters and the account' do

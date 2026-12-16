@@ -27,7 +27,7 @@ class Api::V2::Accounts::SummaryReportsController < Api::V1::Accounts::BaseContr
   private
 
   def check_authorization
-    authorize :report, :view?
+    authorize :report, action_name == 'agent' ? :view_operator_reports? : :view?
   end
 
   def prepare_builder_params

@@ -14,7 +14,7 @@ class Api::V2::Accounts::StationReportsController < Api::V1::Accounts::BaseContr
   private
 
   def check_authorization
-    authorize :report, :view?
+    authorize :report, :view_operator_reports?
   end
 
   def gateway_report(format)

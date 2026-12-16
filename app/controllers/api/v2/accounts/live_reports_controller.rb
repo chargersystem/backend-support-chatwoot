@@ -34,7 +34,7 @@ class Api::V2::Accounts::LiveReportsController < Api::V1::Accounts::BaseControll
   private
 
   def check_authorization
-    authorize :report, :view?
+    authorize :report, :view_operator_reports?
   end
 
   def set_group_scope

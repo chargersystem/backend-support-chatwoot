@@ -1,6 +1,7 @@
 class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
   include Api::V2::Accounts::ReportsHelper
   include Api::V2::Accounts::HeatmapHelper
+  include OperatorReportsAccess
 
   before_action :check_authorization
 
@@ -100,10 +101,6 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
     response.headers['Content-Type'] = 'text/csv'
     response.headers['Content-Disposition'] = "attachment; filename=#{filename}.csv"
     render layout: false, template: template, formats: [:csv]
-  end
-
-  def check_authorization
-    authorize :report, :view?
   end
 
   def common_params
