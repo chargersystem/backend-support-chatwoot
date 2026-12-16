@@ -45,6 +45,17 @@ class Channel::Telegram < ApplicationRecord
     message_id
   end
 
+  def send_typing(conversation)
+    attributes = conversation.additional_attributes || {}
+    return if attributes['chat_id'].blank?
+
+    body = { chat_id: attributes['chat_id'], action: 'typing' }
+    body[:business_connection_id] = attributes['business_connection_id'] if attributes['business_connection_id'].present?
+    HTTParty.post("#{telegram_api_url}/sendChatAction", body: body, timeout: 5)
+  rescue StandardError => e
+    Rails.logger.warn("Telegram typing failed: #{e.message}")
+  end
+
   def get_telegram_profile_image(user_id)
     # get profile image from telegram
     response = HTTParty.get("#{telegram_api_url}/getUserProfilePhotos", query: { user_id: user_id })
