@@ -23,6 +23,7 @@ import CsatResponses from './CsatResponses.vue';
 import BotReports from './BotReports.vue';
 import LiveReports from './LiveReports.vue';
 import SLAReports from './SLAReports.vue';
+import StationReports from './StationReports.vue';
 
 const meta = {
   featureFlag: FEATURE_FLAGS.REPORTS,
@@ -145,6 +146,12 @@ export default {
           name: 'csat_reports',
           meta,
           component: CsatResponses,
+        },
+        {
+          path: 'stations',
+          name: 'station_reports',
+          meta,
+          component: StationReports,
         },
         {
           path: 'bot',

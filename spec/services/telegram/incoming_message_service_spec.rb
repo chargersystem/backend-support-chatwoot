@@ -61,6 +61,30 @@ describe Telegram::IncomingMessageService do
       end
     end
 
+    context 'when Telegram resends the same update' do
+      it 'creates the message once' do
+        params = {
+          'update_id' => 2_342_342_343_242,
+          'message' => { 'text' => 'test' }.merge(message_params)
+        }.with_indifferent_access
+        2.times { described_class.new(inbox: telegram_channel.inbox, params: params).perform }
+        expect(telegram_channel.inbox.messages.where(content: 'test').count).to eq(1)
+      end
+
+      it 'takes the update again when the first attempt failed' do
+        params = {
+          'update_id' => 2_342_342_343_242,
+          'message' => { 'text' => 'test' }.merge(message_params)
+        }.with_indifferent_access
+        failing = described_class.new(inbox: telegram_channel.inbox, params: params)
+        allow(failing).to receive(:set_conversation).and_raise(ActiveRecord::LockWaitTimeout)
+        expect { failing.perform }.to raise_error(ActiveRecord::LockWaitTimeout)
+
+        described_class.new(inbox: telegram_channel.inbox, params: params).perform
+        expect(telegram_channel.inbox.messages.where(content: 'test').count).to eq(1)
+      end
+    end
+
     context 'when valid caption params' do
       it 'creates appropriate conversations, message and contacts' do
         params = {
@@ -661,7 +685,7 @@ describe Telegram::IncomingMessageService do
         # Send a new message
         new_params = {
           'update_id' => 2_342_342_343_243,
-          'message' => { 'text' => 'second message' }.merge(message_params)
+          'message' => { 'text' => 'second message' }.merge(message_params).merge('message_id' => 2)
         }.with_indifferent_access
 
         described_class.new(inbox: telegram_channel.inbox, params: new_params).perform
@@ -683,7 +707,7 @@ describe Telegram::IncomingMessageService do
         # Send a new message
         new_params = {
           'update_id' => 2_342_342_343_243,
-          'message' => { 'text' => 'second message' }.merge(message_params)
+          'message' => { 'text' => 'second message' }.merge(message_params).merge('message_id' => 2)
         }.with_indifferent_access
 
         described_class.new(inbox: telegram_channel.inbox, params: new_params).perform
@@ -708,7 +732,7 @@ describe Telegram::IncomingMessageService do
 
         album_params = {
           'update_id' => 2_342_342_343_243,
-          'message' => { 'media_group_id' => '1', 'caption' => 'album' }.merge(message_params)
+          'message' => { 'media_group_id' => '1', 'caption' => 'album' }.merge(message_params).merge('message_id' => 2)
         }.with_indifferent_access
         described_class.new(inbox: telegram_channel.inbox, params: album_params).perform
 
@@ -738,7 +762,7 @@ describe Telegram::IncomingMessageService do
         # Send a new message
         new_params = {
           'update_id' => 2_342_342_343_243,
-          'message' => { 'text' => 'second message' }.merge(message_params)
+          'message' => { 'text' => 'second message' }.merge(message_params).merge('message_id' => 2)
         }.with_indifferent_access
 
         described_class.new(inbox: telegram_channel.inbox, params: new_params).perform

@@ -37,7 +37,7 @@ class ActionService
   def add_label(labels)
     return if labels.empty?
 
-    @conversation.reload.add_labels(labels)
+    @conversation.with_lock { @conversation.add_labels(labels) }
   end
 
   def assign_agent(agent_ids = [])
@@ -57,8 +57,8 @@ class ActionService
   def remove_label(labels)
     return if labels.empty?
 
-    labels = @conversation.label_list - labels
-    @conversation.update(label_list: labels)
+    # Locks and reloads the row so a stale label list never overwrites labels written meanwhile.
+    @conversation.with_lock { @conversation.update(label_list: @conversation.label_list - labels) }
   end
 
   def assign_team(team_ids = [])

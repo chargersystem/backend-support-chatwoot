@@ -670,5 +670,45 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "STATION_REPORTS": {
+    "HEADER": "Station problems",
+    "DESCRIPTION": "Customer complaints about stations and problems the bot found in the data during a check.",
+    "DOWNLOAD": "Download CSV",
+    "DOWNLOAD_FAILED": "Failed to download the station problems",
+    "SEARCH_PLACEHOLDER": "Station number",
+    "NO_RECORDS": "No station problems",
+    "NO_RECORDS_DESCRIPTION": "No station problems match the selected filters.",
+    "LOAD_FAILED": "Station problems could not be loaded",
+    "LOAD_FAILED_DESCRIPTION": "The AI gateway did not respond. Try again later.",
+    "ALL_TYPES": "All types",
+    "ALL_SOURCES": "All sources",
+    "TABLE": {
+      "DATE": "Date",
+      "STATION": "Station",
+      "CONNECTOR": "Connector",
+      "TYPE": "Type",
+      "PROBLEM": "Problem",
+      "SOURCE": "Source",
+      "CONTACT": "Contact",
+      "CONVERSATION": "Conversation"
+    },
+    "TYPES": {
+      "BROKEN_PART": "Damage",
+      "DANGER": "Danger",
+      "CHARGE_FAILED": "Does not charge",
+      "NO_CONNECTION": "No connection or power",
+      "OUT_OF_ORDER": "Connector out of order",
+      "STUCK_CONNECTOR": "Connector stuck",
+      "LOW_POWER": "Slow charging",
+      "POWER_SUPPLY": "Power grid problems",
+      "SERVICE": "Service status",
+      "OCCUPIED": "Place occupied",
+      "OTHER": "Other"
+    },
+    "SOURCES": {
+      "CUSTOMER": "Customer",
+      "SYSTEM": "System"
+    }
   }
 }

@@ -10,7 +10,7 @@ installation to the state the AI gateway needs, in this order:
 4. AgentBot `CHATWOOT_AGENT_BOT_NAME` with outgoing URL `GATEWAY_PUBLIC_URL/webhooks/chatwoot`,
    webhook secret `CHATWOOT_WEBHOOK_SECRET` and access token `CHATWOOT_BOT_TOKEN`;
 5. the AgentBot assigned to the inbox;
-6. label `ai-bot-active` and the four `AI:` automation rules (matched by the
+6. labels `ai-bot-active`, `station-fault` and the four `AI:` automation rules (matched by the
    `[managed-by:cs-ai-gateway;key:…]` description; other rules are never touched);
 7. Telegram webhook `FRONTEND_URL/webhooks/telegram/<token>`;
 8. optional check that the ids equal `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_INBOX_ID`, `CHATWOOT_BOT_ID`.
@@ -28,6 +28,7 @@ Add `support-ai-setup-job.yaml` to the Chatwoot chart next to the migrations hoo
 | Name | Where | Value |
 | --- | --- | --- |
 | `GATEWAY_PUBLIC_URL` | setup Job | `http://ai-gateway-api:3456` |
+| `GATEWAY_INTERNAL_URL` | chatwoot-web | `http://ai-gateway-api:3456` (Reports → Station problems) |
 | `SAFE_FETCH_ALLOW_PRIVATE_NETWORK` | chatwoot-worker, chatwoot-web | `true` |
 | web port | chatwoot-web command, containerPort, probes, Service, Ingress | `rails s -p 3030 -b 0.0.0.0`, `3030` |
 | `CHATWOOT_BASE_URL` | AI gateway | `http://chatwoot-web:3030` |
@@ -42,7 +43,7 @@ Add `support-ai-setup-job.yaml` to the Chatwoot chart next to the migrations hoo
 | Name | Used by | How |
 | --- | --- | --- |
 | `CHATWOOT_BOT_TOKEN` | setup Job, AI gateway | `openssl rand -hex 32`, same value in both |
-| `CHATWOOT_WEBHOOK_SECRET` | setup Job, AI gateway | `openssl rand -hex 32`, same value in both |
+| `CHATWOOT_WEBHOOK_SECRET` | setup Job, chatwoot-web, AI gateway | `openssl rand -hex 32`, same value in all |
 | `TELEGRAM_BOT_TOKEN` | setup Job | from BotFather |
 | `CHATWOOT_ADMIN_EMAIL`, `CHATWOOT_ADMIN_PASSWORD` | setup Job | first login; change the password after it |
 
