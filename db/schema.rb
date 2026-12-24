@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1456,16 +1456,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_24_120000) do
     t.string "description"
     t.float "resolution_time_threshold"
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
-  end
-
-  create_table "tablet_devices", force: :cascade do |t|
-    t.string "station_number", null: false
-    t.string "panel", default: "1", null: false
-    t.string "key_digest", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["key_digest"], name: "index_tablet_devices_on_key_digest", unique: true
-    t.index ["station_number", "panel"], name: "index_tablet_devices_on_station_number_and_panel", unique: true
   end
 
   create_table "tablet_inboxes", force: :cascade do |t|

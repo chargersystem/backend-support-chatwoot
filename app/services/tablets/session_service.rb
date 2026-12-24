@@ -1,40 +1,37 @@
 class Tablets::SessionService
   SOCKET_TOKEN = :tablet_session
 
-  def self.start(inbox:, tablet:, device:, session_id:)
-    identifier = "tablet:#{session_id}"
-    chat = device.with_lock do
-      previous = inbox.conversations.where(identifier: device.conversation_identifier).reorder(id: :desc).first
-      next previous if previous && previous.contact.identifier == identifier
-      raise Tablets::Conflict if inbox.account.contacts.exists?(identifier: identifier)
+  def self.start(inbox:, tablet:, station:, session_id:)
+    chat = find_chat(inbox, session_id) || create_chat(inbox, tablet, station, session_id)
+    raise Tablets::Conflict unless chat.additional_attributes['tablet_station'] == station
 
-      new(previous, tablet).close if previous
-      create_chat(inbox, tablet, device, identifier)
-    end
-    new(chat.reload, tablet)
-  rescue ActiveRecord::RecordNotUnique
-    raise Tablets::Conflict
+    new(chat, tablet)
   end
 
-  def self.create_chat(inbox, tablet, device, identifier)
-    station = device.station_number
-    contact = inbox.account.contacts.create!(identifier: identifier, name: "Tablet · #{station}")
-    link = inbox.contact_inboxes.create!(contact: contact, source_id: SecureRandom.uuid)
-    chat = inbox.conversations.create!(account: inbox.account, contact: contact, contact_inbox: link,
-                                       identifier: device.conversation_identifier, custom_attributes: { 'station_number' => station },
-                                       additional_attributes: { 'tablet_station' => station })
-    # Creation callbacks assign the active inbox bot first.
-    chat.update!(ai_assignee: tablet, status: :pending)
-    chat
+  def self.find_chat(inbox, session_id)
+    inbox.conversations.joins(:contact).find_by(contacts: { identifier: "tablet:#{session_id}" })
+  end
+
+  def self.create_chat(inbox, tablet, station, session_id)
+    ActiveRecord::Base.transaction do
+      contact = inbox.account.contacts.create!(identifier: "tablet:#{session_id}", name: "Tablet · #{station}")
+      link = inbox.contact_inboxes.create!(contact: contact, source_id: SecureRandom.uuid)
+      chat = inbox.conversations.create!(account: inbox.account, contact: contact, contact_inbox: link,
+                                         custom_attributes: { 'station_number' => station },
+                                         additional_attributes: { 'tablet_station' => station })
+      # Creation callbacks assign the active inbox bot first.
+      chat.update!(ai_assignee: tablet, status: :pending)
+      chat.reload
+    end
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    # The same start sent twice at once: the other request has created the chat.
+    find_chat(inbox, session_id) || raise
   end
   private_class_method :create_chat
 
-  # The socket gets a token of one session, so the tablet key never reaches socket logs.
   def self.chat_for_socket(token)
-    id, device_id = Rails.application.message_verifier(SOCKET_TOKEN).verified(token)
-    return unless id && TabletDevice.exists?(device_id)
-
-    Conversation.find_by(id: id, inbox_id: TabletInbox.select(:inbox_id))
+    id = Rails.application.message_verifier(SOCKET_TOKEN).verified(token)
+    Conversation.find_by(id: id, inbox_id: TabletInbox.select(:inbox_id)) if id
   end
 
   def initialize(chat, tablet)
@@ -48,8 +45,7 @@ class Tablets::SessionService
   end
 
   def socket_token
-    device_id = @chat.identifier.delete_prefix('tablet_device:').to_i
-    Rails.application.message_verifier(SOCKET_TOKEN).generate([@chat.id, device_id])
+    Rails.application.message_verifier(SOCKET_TOKEN).generate(@chat.id)
   end
 
   def updates(after, seen)

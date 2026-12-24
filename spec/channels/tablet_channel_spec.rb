@@ -72,10 +72,10 @@ RSpec.describe TabletChannel do
     expect(received).to eq(['Goodbye'])
   end
 
-  it 'shows nothing of the chat after the next customer starts' do
+  it 'shows nothing of the chat after the tablet closes it' do
     connect
     chat.open!
-    start_session(SecureRandom.uuid)
+    session.close
     change
     reply('For the previous customer')
     change
@@ -83,14 +83,10 @@ RSpec.describe TabletChannel do
     expect(subscription).not_to have_streams
   end
 
-  it 'rejects a wrong token, a revoked tablet and a malformed cursor' do
-    token = session.socket_token
+  it 'rejects a wrong token and a malformed cursor' do
     connect(token: 'wrong')
     expect(subscription).to be_rejected
     connect('abc')
-    expect(subscription).to be_rejected
-    device.destroy!
-    connect(token: token)
     expect(subscription).to be_rejected
   end
 
