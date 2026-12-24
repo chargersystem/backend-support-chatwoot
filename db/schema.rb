@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_08_31_000000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1458,6 +1458,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_08_31_000000) do
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
   end
 
+  create_table "tablet_devices", force: :cascade do |t|
+    t.string "station_number", null: false
+    t.string "panel", default: "1", null: false
+    t.string "key_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key_digest"], name: "index_tablet_devices_on_key_digest", unique: true
+    t.index ["station_number", "panel"], name: "index_tablet_devices_on_station_number_and_panel", unique: true
+  end
+
+  create_table "tablet_inboxes", force: :cascade do |t|
+    t.bigint "inbox_id", null: false
+    t.bigint "local_bot_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inbox_id"], name: "index_tablet_inboxes_on_inbox_id", unique: true
+    t.index ["local_bot_id"], name: "index_tablet_inboxes_on_local_bot_id"
+  end
+
   create_table "taggings", id: :serial, force: :cascade do |t|
     t.integer "tag_id"
     t.string "taggable_type"
@@ -1603,6 +1622,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_08_31_000000) do
   add_foreign_key "campaign_recipients", "contacts", on_delete: :cascade
   add_foreign_key "campaign_recipients", "inboxes", on_delete: :cascade
   add_foreign_key "inboxes", "portals"
+  add_foreign_key "tablet_inboxes", "agent_bots", column: "local_bot_id"
+  add_foreign_key "tablet_inboxes", "inboxes", on_delete: :cascade
   add_foreign_key "user_sessions", "users"
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").

@@ -79,8 +79,25 @@ class Webhooks::Trigger
     return unless conversation&.pending?
     return if conversation&.account&.keep_pending_on_bot_failure
 
+    return handle_tablet_failure(conversation) if TabletInbox.exists?(inbox_id: conversation.inbox_id)
+
     conversation.open!
     create_agent_bot_error_activity(conversation)
+  end
+
+  # The main bot observes the local conversation too. A delayed failure from
+  # that phase must never take ownership away from the tablet or an operator.
+  def handle_tablet_failure(conversation)
+    meta = @payload.with_indifferent_access.dig(:conversation, :meta)
+    main = conversation.inbox.agent_bot
+    return unless main && meta&.dig(:assignee_type) == 'AgentBot' && meta.dig(:assignee, :id) == main.id
+
+    conversation.with_lock do
+      next unless conversation.pending? && conversation.ai_assignee == main
+
+      conversation.bot_handoff!
+      create_agent_bot_error_activity(conversation)
+    end
   end
 
   def create_agent_bot_error_activity(conversation)

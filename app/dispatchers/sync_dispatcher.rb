@@ -5,7 +5,7 @@ class SyncDispatcher < BaseDispatcher
   end
 
   def listeners
-    [ActionCableListener.instance, AgentBotListener.instance, TelegramTypingListener.instance]
+    [ActionCableListener.instance, AgentBotListener.instance, TelegramTypingListener.instance, TabletListener.instance]
   end
 end
 

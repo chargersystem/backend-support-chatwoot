@@ -157,6 +157,8 @@ Rails.application.routes.draw do
           namespace :channels do
             resource :twilio_channel, only: [:create]
           end
+          get 'conversations/:id/tablet_context', to: 'tablet_sessions#context'
+          post 'conversations/:id/tablet_resolve', to: 'tablet_sessions#resolve'
           resources :conversations, only: [:index, :create, :show, :update, :destroy] do
             collection do
               get :meta
@@ -643,6 +645,13 @@ Rails.application.routes.draw do
         end
 
         resources :csat_survey, only: [:show, :update]
+        resources :tablet_sessions, only: [:create] do
+          member do
+            post :messages
+            post :escalate
+            post :close
+          end
+        end
       end
     end
   end
