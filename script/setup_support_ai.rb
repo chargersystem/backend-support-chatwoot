@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Provisions the Telegram support AI setup (account, first admin, Telegram
-# inbox, AgentBot and its binding, label, automation rules, Telegram webhook).
+# inbox, AgentBot and its binding, label, automation rules, tablet inbox, Telegram webhook).
 # Safe to run on every deploy after migrations; an unchanged installation is a
 # no-op. See deployment/helm/README.md for the variables.
 #

@@ -29,6 +29,7 @@ class Chargersystem::SupportAiSetup
     ensure_agent_bot
     ensure_bot_inbox
     ensure_label_and_rules
+    ensure_tablets
     ensure_telegram_webhook
     verify_ids
     results.all?(&:ok?)
@@ -231,6 +232,14 @@ class Chargersystem::SupportAiSetup
         'actions' => [{ 'action_name' => 'add_private_note', 'action_params' => [reply_note] }]
       }
     }
+  end
+
+  def ensure_tablets
+    return record('tablets', 'ok') if TabletInbox.exists?
+    return record('tablets', 'missing') unless apply? && inbox&.agent_bot
+
+    Tablets::SetupService.run
+    record('tablets', 'created')
   end
 
   def ensure_telegram_webhook

@@ -12,8 +12,10 @@ installation to the state the AI gateway needs, in this order:
 5. the AgentBot assigned to the inbox;
 6. labels `ai-bot-active`, `station-fault` and the four `AI:` automation rules (matched by the
    `[managed-by:cs-ai-gateway;key:…]` description; other rules are never touched);
-7. Telegram webhook `FRONTEND_URL/webhooks/telegram/<token>`;
-8. optional check that the ids equal `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_INBOX_ID`, `CHATWOOT_BOT_ID`.
+7. tablet inbox «Планшети станцій» with the operators and the AgentBot of the Telegram inbox, bot «AI на планшеті»
+   and the custom attributes `station_number`, `typed_phone`;
+8. Telegram webhook `FRONTEND_URL/webhooks/telegram/<token>`;
+9. optional check that the ids equal `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_INBOX_ID`, `CHATWOOT_BOT_ID`.
 
 `--check` writes nothing and exits 2 when anything differs. `--apply` writes only what differs, so it runs
 on every deploy. Output lists each step and the ids; secrets are never printed.
