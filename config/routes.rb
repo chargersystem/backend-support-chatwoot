@@ -645,6 +645,7 @@ Rails.application.routes.draw do
         end
 
         resources :csat_survey, only: [:show, :update]
+        resource :tablet_knowledge, only: [:show], controller: 'tablet_knowledge'
         resources :tablet_sessions, only: [:create] do
           member do
             post :messages

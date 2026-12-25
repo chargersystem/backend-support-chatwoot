@@ -1,4 +1,6 @@
 class Public::Api::V1::TabletSessionsController < PublicController
+  include TabletTokenAuth
+
   STATION = /\A[A-Za-z0-9_-]{1,40}\z/
   UUID = /\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/
 
@@ -29,22 +31,6 @@ class Public::Api::V1::TabletSessionsController < PublicController
   end
 
   private
-
-  def load_inbox
-    tablets = TabletInbox.first
-    return render json: { error: 'Tablet support is not configured' }, status: :service_unavailable unless tablets&.ready?
-
-    @inbox = tablets.inbox
-    return render json: { error: 'Invalid tablet token' }, status: :unauthorized unless valid_token?
-
-    @local_bot = tablets.local_bot
-    Current.account = @inbox.account
-  end
-
-  # The token is the identifier of the tablet inbox, administrators see it in the inbox settings.
-  def valid_token?
-    ActiveSupport::SecurityUtils.secure_compare(request.headers['X-Tablet-Token'].to_s, @inbox.channel.identifier)
-  end
 
   def load_session
     chat = Tablets::SessionService.find_chat(@inbox, field(:id, UUID))
